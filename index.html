@@ -1,0 +1,414 @@
+React Native vs Swift — Learning Guide
+A simple developer learning guide
+React Native vs Swift
+Keep your iOS knowledge. Add React Native and TypeScript as another way to build mobile apps.
+This page maps familiar Swift and SwiftUI ideas to the React Native concepts you're learning.
+RN
+React Native + TypeScriptCross-platform mobile development
+Sw
+Swift + SwiftUINative Apple-platform development
+1. The big difference
+Both can build mobile apps, but they use different languages and UI systems.
+React Native
+Write your app with TypeScript or JavaScript and React components. React Native renders native platform UI.
+One shared codebase for iOS and Android
+Uses components, props, state and Hooks
+Uses Flexbox for layout
+Can access native features through APIs and libraries
+TypeScriptReactNativeWind
+Swift / SwiftUI
+Write native Apple apps with Swift. SwiftUI describes interfaces using declarative views.
+Native iOS, iPadOS, macOS and more
+Uses Views, state and modifiers
+Uses stacks, frames and other layout tools
+Direct access to Apple frameworks
+SwiftSwiftUIUIKit
+2. Concepts you already know
+These are useful mental translations—not exact one-to-one equivalents.
+Components
+A reusable function that returns UI. Build screens from small pieces.
+SwiftUI: a custom View
+Props
+Data passed from a parent component to a child. Treat props as read-only.
+SwiftUI: view initializer parameters
+State / useState
+Local UI state. Updating it tells React to render the component again.
+SwiftUI: @State
+useEffect
+Runs side-effect logic such as loading data or subscribing to events. Clean up when needed.
+SwiftUI: some lifecycle tasks with .task / .onChange
+Custom Hooks
+Reusable logic that uses React Hooks. Hook names start with use.
+Swift: reusable service/helper logic (not a direct equivalent)
+Context API
+Shares values across a component tree, such as signed-in user or app theme.
+SwiftUI: conceptually similar to environment-based shared values
+React Navigation
+Common library for stack, tab and drawer navigation in React Native.
+SwiftUI: NavigationStack and TabView
+TypeScript
+JavaScript with static types: interfaces, unions, generics and typed functions.
+Swift: shares the idea of compile-time type checking
+Code examples for each concept
+All examples use generic labels and data. They are written in TypeScript/TSX for React Native.
+Components — reusable UI
+A component is a function that returns JSX, much like a SwiftUI View.
+import { View, Text } from "react-native";
+type GreetingProps = {
+message: string;
+};
+function Greeting({ message }: GreetingProps) {
+return (
+<View>
+<Text>{message}</Text>
+</View>
+);
+}
+// Usage
+<Greeting message="Hello there!" />
+Props — pass data to a child
+Props are typed inputs. A child receives them from its parent and should not mutate them.
+type Item = {
+title: string;
+subtitle?: string;
+};
+type ItemDetailsProps = {
+item: Item;
+};
+function ItemDetails({ item }: ItemDetailsProps) {
+return (
+<View>
+<Text>{item.title}</Text>
+{item.subtitle && <Text>{item.subtitle}</Text>}
+</View>
+);
+}
+<ItemDetails item={{ title: "Example", subtitle: "Details" }} />
+State / useState — update the UI
+Calling the setter updates state and causes React to render the component again.
+import { useState } from "react";
+import { Button, Text, View } from "react-native";
+function Counter() {
+const [count, setCount] = useState<number>(0);
+return (
+<View>
+<Text>Count: {count}</Text>
+<Button
+title="Increase"
+onPress={() => setCount(current => current + 1)}
+/>
+</View>
+);
+}
+useEffect — perform side effects
+This example starts a timer and cleans it up when the component unmounts.
+import { useEffect, useState } from "react";
+function ElapsedTime() {
+const [seconds, setSeconds] = useState(0);
+useEffect(() => {
+const timerId = setInterval(() => {
+setSeconds(value => value + 1);
+}, 1000);
+return () => clearInterval(timerId);
+}, []);
+return <Text>Elapsed: {seconds}s</Text>;
+}
+Custom Hooks — reuse stateful logic
+A custom Hook can package reusable behavior. Each component calling it gets its own Hook state.
+import { useState } from "react";
+function useToggle(initialValue = false) {
+const [enabled, setEnabled] = useState(initialValue);
+const toggle = () => setEnabled(value => !value);
+return { enabled, toggle };
+}
+function ToggleExample() {
+const { enabled, toggle } = useToggle();
+return (
+<View>
+<Text>{enabled ? "Enabled" : "Disabled"}</Text>
+<Button title="Toggle" onPress={toggle} />
+</View>
+);
+}
+Context API — share app-wide values
+Context avoids passing the same value through many intermediate components.
+import { createContext, useContext } from "react";
+type AppContextValue = {
+displayName: string;
+};
+const AppContext = createContext<AppContextValue | null>(null);
+function AppLabel() {
+const context = useContext(AppContext);
+if (!context) throw new Error("Provider is missing");
+return <Text>Hello, {context.displayName}</Text>;
+}
+// Wrap a part of the app:
+<AppContext.Provider value={{ displayName: "Alex" }}>
+<AppLabel />
+</AppContext.Provider>
+React Navigation — move between screens
+Type the route names and their parameters so navigation calls are checked by TypeScript.
+type RootStackParamList = {
+Home: undefined;
+Details: { itemId: string };
+};
+// In a screen component:
+type Props = NativeStackScreenProps<
+RootStackParamList,
+"Home"
+>;
+function HomeScreen({ navigation }: Props) {
+return (
+<Button
+title="Open details"
+onPress={() => navigation.navigate("Details", {
+itemId: "item-123"
+})}
+/>
+);
+}
+TypeScript — type data and functions
+Use types to describe the shape of data and catch mistakes while developing.
+type Item = {
+id: string;
+title: string;
+completed: boolean;
+};
+function getItemLabel(item: Item): string {
+return item.completed
+? `${item.title} (Done)`
+: item.title;
+}
+const item: Item = {
+id: "item-1",
+title: "Example task",
+completed: false
+};
+const label = getItemLabel(item);
+How to practise
+Create each example in its own component file, import it into a screen, and run it on your emulator or device. Install and import the React Native components and navigation types used in each snippet before running the examples. The navigation snippet assumes a native stack navigator has already been configured.
+3. Compare a tiny component
+Tap a tab to switch between the React Native and SwiftUI examples.
+React Native + TypeScript
+React Native
+SwiftUI
+type GreetingProps = {
+name: string;
+};
+function Greeting({ name }: GreetingProps) {
+const [count, setCount] = useState(0);
+return (
+<View>
+<Text>Hello, {name}!</Text>
+<Button
+title={`Tapped ${count} times`}
+onPress={() => setCount(count + 1)}
+/>
+</View>
+);
+}
+A component receives props and manages local state with useState. In a real app, import View, Text and Button from react-native, and useState from react.
+4. Styling in React Native
+React Native does not use browser CSS. Choose one of these approaches.
+NativeWind
+Tailwind-style utility classes using className.
+<View className="flex-1 items-center justify-center bg-white">
+<Text className="text-xl font-bold text-blue-600">
+Hello
+</Text>
+</View>
+Fast stylingUtility classes
+StyleSheet
+Built-in React Native styling API. A good way to learn the fundamentals.
+<View style={styles.container}>
+<Text style={styles.title}>Hello</Text>
+</View>
+const styles = StyleSheet.create({
+container: { flex: 1, alignItems: "center" },
+title: { fontSize: 20, fontWeight: "bold" }
+});
+Built inExplicit styles
+5. A simple React Native starter stack
+Start small. Add tools only when your app needs them.
+TypeScript
+Types and safer application code.
+React Native
+Build the mobile interface.
+NativeWind or StyleSheet
+Style screens and components.
+React Navigation
+Move between screens.
+Services / repositories
+Keep API and data access outside UI components.
+Firebase or Supabase
+Backend, authentication and data when needed.
+6. Suggested learning order
+Use a small, generic sample app to practise each step.
+1
+TypeScript fundamentalsVariables, types, functions, interfaces, arrays, unions and async/await.
+2
+React fundamentalsComponents, props, state, events and rendering lists.
+3
+Hooks and app structureuseEffect, custom Hooks, Context, services and repositories.
+4
+React Native UIView, Text, TextInput, Pressable, FlatList, Flexbox and styling.
+5
+Navigation and dataScreen navigation, API requests, authentication and persistent data.
+6
+Test and improveWrite component and interaction tests, handle loading/errors, and check performance on a real device.
+7. Testing and improving — practical examples
+Generic examples using a reusable item model. The same patterns work for users, products, tasks or other data.
+7.1 Create a reusable component
+Start with a small typed component. This example displays any item with a title and description.
+type Item = {
+id: string;
+title: string;
+description: string;
+};
+type ItemCardProps = {
+item: Item;
+onSelect: (item: Item) => void;
+};
+function ItemCard({ item, onSelect }: ItemCardProps) {
+return (
+<Pressable onPress={() => onSelect(item)}>
+<Text>{item.title}</Text>
+<Text>{item.description}</Text>
+</Pressable>
+);
+}
+7.2 Test that a component renders
+Verify that the text passed through props appears on screen.
+import { render, screen } from
+"@testing-library/react-native";
+test("shows item details", () => {
+render(
+<ItemCard
+item={{
+id: "1",
+title: "Sample item",
+description: "A short description"
+}}
+onSelect={() => {}}
+/>
+);
+expect(screen.getByText("Sample item"))
+.toBeTruthy();
+expect(screen.getByText("A short description"))
+.toBeTruthy();
+});
+7.3 Test user interaction
+Press the component and check that the callback receives the expected item.
+import { fireEvent, render, screen } from
+"@testing-library/react-native";
+test("returns the selected item", () => {
+const onSelect = jest.fn();
+const item = {
+id: "1",
+title: "Sample item",
+description: "Details"
+};
+render(
+<ItemCard item={item} onSelect={onSelect} />
+);
+fireEvent.press(screen.getByText("Sample item"));
+expect(onSelect).toHaveBeenCalledWith(item);
+});
+7.4 Handle loading and errors
+Keep loading, data and error states explicit. A retry calls the same loading function again.
+type Item = {
+id: string;
+title: string;
+};
+function useItems() {
+const [items, setItems] = useState<Item[]>([]);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState<string | null>(null);
+const loadItems = async () => {
+try {
+setLoading(true);
+setError(null);
+const response = await fetch("https://example.com/items");
+if (!response.ok) throw new Error("Request failed");
+const result: Item[] = await response.json();
+setItems(result);
+} catch {
+setError("Unable to load items.");
+} finally {
+setLoading(false);
+}
+};
+useEffect(() => {
+loadItems();
+}, []);
+return { items, loading, error, retry: loadItems };
+}
+7.5 Test the service separately
+Move network work out of UI components so it can be tested independently.
+export type Item = {
+id: string;
+title: string;
+};
+export async function getItems(): Promise<Item[]> {
+const response = await fetch("https://example.com/items");
+if (!response.ok) {
+throw new Error("Could not load items");
+}
+return response.json() as Promise<Item[]>;
+}
+// Example test
+test("returns items from the API", async () => {
+const items = [{ id: "1", title: "Sample" }];
+jest.spyOn(global, "fetch").mockResolvedValueOnce({
+ok: true,
+json: async () => items
+} as Response);
+await expect(getItems()).resolves.toEqual(items);
+});
+7.6 Use FlatList for longer lists
+FlatList renders visible rows efficiently instead of creating every row at once.
+<FlatList
+data={items}
+keyExtractor={(item) => item.id}
+renderItem={({ item }) => (
+<ItemCard
+item={item}
+onSelect={handleSelect}
+/>
+)}
+/>
+7.7 Avoid unnecessary renders
+Memoize a component when profiling shows that repeated parent renders are costly.
+const ItemCard = React.memo(function ItemCard({
+item,
+onSelect
+}: ItemCardProps) {
+return (
+<Pressable onPress={() => onSelect(item)}>
+<Text>{item.title}</Text>
+</Pressable>
+);
+});
+7.8 Keep callback references stable when useful
+useCallback can help memoized children avoid re-rendering when a callback would otherwise be recreated.
+const handleSelect = useCallback((item: Item) => {
+setSelectedItem(item);
+}, []);
+const renderItem = useCallback(
+({ item }: { item: Item }) => (
+<ItemCard item={item} onSelect={handleSelect} />
+),
+[handleSelect]
+);
+7.9 Install and run the test tools
+For an Expo project, install the testing libraries and configure Jest with the Expo preset. Check the current Expo testing guide when setting up a new project, because package versions and setup can change.
+npm install --save-dev jest-expo jest @testing-library/react-native @types/jest
+Add this preset to your package.json Jest configuration:
+"jest": { "preset": "jest-expo" }
+Then run:
+npm test
+Testing checklist
+Test normal rendering, empty data, loading, API failure, retry, button presses and long-list scrolling. Also test on a physical Android or iPhone device. For service tests, restore or clear mocks between tests so one test does not affect another.
+Keep this in mind
+You do not need to abandon Swift. Keep using Swift for native iOS work while learning TypeScript and React Native to expand the kinds of mobile projects you can build. Learn React's component model first; don't force your existing MVVM architecture into every React component.
+Personal learning page · React Native and Swift comparison · Built as a simple, single-file website.
